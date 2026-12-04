@@ -16,20 +16,31 @@ use crate::value_hacks::VALUE_HACKS;
 use crate::values::Value;
 use crate::vendor;
 
+/// Which flexbox generations to prefix for.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Flexbox {
+    /// 2009, 2012 and final specs.
     All,
+    /// 2012 and final specs.
     No2009,
+    /// Final spec only.
     None,
 }
 
+/// Autoprefixer behaviour knobs.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Options {
+    /// Browserslist queries; `None` uses defaults.
     pub browsers: Option<Vec<String>>,
+    /// Whether to add prefixes.
     pub add: bool,
+    /// Whether to remove outdated prefixes.
     pub remove: bool,
+    /// Whether to align prefixed declarations visually.
     pub cascade: bool,
+    /// Flexbox spec generations.
     pub flexbox: Flexbox,
+    /// Whether to prefix inside `@supports`.
     pub supports: bool,
 }
 
@@ -260,7 +271,9 @@ pub(crate) struct RemoveEntry {
     pub values: Vec<crate::values::OldValue>,
 }
 
+/// The resolved prefix database for the selected browsers.
 pub struct Prefixes {
+    /// The active options.
     pub options: Options,
     pub(crate) browsers: Browsers,
     pub(crate) decls: HashMap<String, Entry>,
@@ -285,6 +298,7 @@ impl std::fmt::Debug for Prefixes {
 type Selection = Vec<(String, Vec<String>)>;
 
 impl Prefixes {
+    /// Resolves prefixes for the options' target browsers.
     pub fn new(options: Options) -> Result<Self, crate::browsers::QueryError> {
         let browsers = Browsers::new(options.browsers.as_deref())?;
         Ok(Self::with_browsers(options, browsers))
@@ -466,6 +480,7 @@ impl Prefixes {
         })
     }
 
+    /// The selected browser names.
     pub fn browsers(&self) -> &[String] {
         &self.browsers.selected
     }
@@ -474,11 +489,13 @@ impl Prefixes {
         Decl::load(name, Vec::new())
     }
 
+    /// Strips hacks and vendor prefixes from a property name.
     pub fn normalize(&self, name: &str) -> String {
         let decl = self.decl(name);
         decl.hack.normalize(name)
     }
 
+    /// Applies `prefix` to `prop`, respecting hacks.
     pub fn prefixed(&self, prop: &str, prefix: &str) -> String {
         let prop = vendor::unprefixed(prop);
         let decl = self.decl(&prop);

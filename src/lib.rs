@@ -1,3 +1,9 @@
+#![deny(missing_docs)]
+
+//! Autoprefixer-style CSS vendor prefixing: Browserslist query
+//! resolution, prefix addition/removal driven by can-i-use data, grid
+//! and flexbox handling, with a postcss_guru-backed pipeline.
+
 mod at_rule;
 mod browsers;
 mod data;
@@ -22,11 +28,14 @@ pub use engine::{Flexbox, Options, Prefixes};
 
 const TIME_CAPSULE: &str = "Autoprefixer target browsers do not need any prefixes.You do not need Autoprefixer anymore.\nCheck your Browserslist config to be sure that your targets are set up correctly.\n\n  Learn more at:\n  https://github.com/postcss/autoprefixer#readme\n  https://github.com/browserslist/browserslist#readme\n\n";
 
+/// Resolves Browserslist queries (like `last 2 versions`, `> 1%`)
+/// into concrete browser names.
 pub fn browserslist(queries: &[&str]) -> Result<Vec<String>, QueryError> {
     let queries: Vec<String> = queries.iter().map(|query| query.to_string()).collect();
     browsers::resolve_queries(&queries)
 }
 
+/// Resolves the built-in default queries (`> 0.5%, last 2 versions...`).
 pub fn defaults() -> Vec<String> {
     let queries: Vec<String> = browsers::DEFAULTS
         .iter()
@@ -35,6 +44,7 @@ pub fn defaults() -> Vec<String> {
     browsers::resolve_queries(&queries).unwrap_or_default()
 }
 
+/// A grid-support related failure message.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct GridError(pub String);
 
@@ -44,10 +54,14 @@ impl std::fmt::Display for GridError {
     }
 }
 
+/// Why prefixing failed: bad query, broken CSS or grid incompatibility.
 #[derive(Debug)]
 pub enum AutoprefixError {
+    /// The browser query could not be resolved.
     Query(QueryError),
+    /// The CSS input could not be parsed.
     Syntax(CssSyntaxError),
+    /// The grid usage is incompatible with the targets.
     Grid(GridError),
 }
 
@@ -69,21 +83,25 @@ impl From<QueryError> for AutoprefixError {
     }
 }
 
+/// Reusable prefixer configured for a set of target browsers.
 pub struct Autoprefixer {
     prefixes: Prefixes,
 }
 
 impl Autoprefixer {
+    /// Builds the prefixer; fails on unresolvable browser queries.
     pub fn new(options: Options) -> Result<Self, QueryError> {
         Ok(Self {
             prefixes: Prefixes::new(options)?,
         })
     }
 
+    /// The resolved target browsers.
     pub fn browsers(&self) -> &[String] {
         self.prefixes.browsers()
     }
 
+    /// Adds or removes prefixes per the options; returns CSS plus messages.
     pub fn process(&self, css: &str) -> Result<Output, AutoprefixError> {
         let mut tree = postcss_guru::parse(css).map_err(AutoprefixError::Syntax)?;
         processor::check_grid_support(&tree)
@@ -139,6 +157,7 @@ impl Plugin for Autoprefixer {
     }
 }
 
+/// One-shot prefixing without keeping the prefixer alive.
 pub fn process(css: &str, options: Options) -> Result<Output, AutoprefixError> {
     Autoprefixer::new(options)?.process(css)
 }

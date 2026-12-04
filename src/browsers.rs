@@ -17,6 +17,7 @@ const OP_MOB_BLINK_FIRST: f64 = 14.0;
 const FIREFOX_ESR_VERSION: &str = "140";
 const YEAR_MS: f64 = 365.259641 * 24.0 * 60.0 * 60.0 * 1000.0;
 
+/// A malformed or unsatisfiable Browserslist query.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct QueryError(pub String);
 

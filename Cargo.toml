@@ -1,6 +1,6 @@
 [package]
 name = "prefix-guru"
-version = "0.1.0"
+version = "0.1.1"
 edition = "2024"
 description = "Autoprefixer for Rust - adds and removes -webkit-, -moz-, -ms- and -o- prefixes in CSS for the selected browsers, ported from autoprefixer 10.4 and checked against it, with a built-in browserslist engine"
 license = "MIT OR Apache-2.0"
